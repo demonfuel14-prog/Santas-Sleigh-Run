@@ -23,7 +23,7 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 @media(max-width:560px){.character-picker{width:100%;margin-top:4px}.character-option{min-width:calc(50% - 5px)}}
 .leaderboard{margin-top:18px;padding:18px;border:1px solid #b8e4ff30;border-radius:18px;background:linear-gradient(145deg,#12314d99,#081a2dcc);box-shadow:0 12px 35px #0003}
 .board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.board-head h2{font-size:19px;margin:0;letter-spacing:-.03em}.board-sub{font-size:11px;color:#9bb9d0;margin-top:4px}
-.board-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.name-input{min-width:0;flex:1;border:1px solid #ffffff2b;background:#06182a;color:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;outline:none}.name-input:focus{border-color:#9bdcff}.board-btn{border:1px solid #ffffff25;background:#ffffff12;color:#e8f6ff;border-radius:10px;padding:9px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.board-btn.primary-board{background:#ffd778;color:#432b0e;border-color:#ffd778}
+.board-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.name-input{min-width:0;flex:1 1 190px;border:1px solid #ffffff2b;background:#06182a;color:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;outline:none}.name-input:focus{border-color:#9bdcff}.wallet-input{flex-basis:100%;width:100%}.board-list li:first-child{flex-wrap:wrap}.payout-wallet{flex:1 0 100%;min-width:0;color:#f5dfae;font-size:10px;line-height:1.5;overflow-wrap:anywhere}.payout-wallet strong{color:#ffe4a0}.board-btn{border:1px solid #ffffff25;background:#ffffff12;color:#e8f6ff;border-radius:10px;padding:9px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.board-btn.primary-board{background:#ffd778;color:#432b0e;border-color:#ffd778}
 .payout-notice{margin:10px 0 12px;padding:11px 13px;border:1px solid #ffd77855;border-radius:11px;background:#ffd77810;color:#f5dfae;font-size:12px;line-height:1.55}.payout-notice strong{color:#ffe4a0}
 .coin-link{display:flex;width:100%;box-sizing:border-box;align-items:center;justify-content:center;margin:0 0 12px;padding:12px 14px;border:1px solid #ffd778;border-radius:11px;background:linear-gradient(135deg,#ffd778,#f5b94c);color:#432b0e;font:inherit;font-size:13px;font-weight:900;text-align:center;opacity:1;cursor:not-allowed}.coin-link:disabled{opacity:1;cursor:not-allowed}
 .board-status{min-height:17px;color:#9fc7e0;font-size:11px;margin:8px 0}.board-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}.board-list li{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid #ffffff12;background:#ffffff08;border-radius:10px;font-size:13px}.board-list li:first-child{border-color:#ffd77866;background:#ffd77812}.rank{width:24px;color:#9dbbd0;font-weight:900}.board-list li:first-child .rank{color:#ffd778}.board-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}.board-score{font-weight:1000;color:#fff;font-variant-numeric:tabular-nums}.empty-board{color:#8eabc2!important;justify-content:center!important;font-size:12px!important}
@@ -47,8 +47,8 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 </div></section>
 <section class="leaderboard" aria-label="Global leaderboard">
 <div class="board-head"><div><h2>🏆 Global leaderboard</h2><div class="board-sub">Top 10 sleigh pilots worldwide</div></div><div class="eyebrow">ALL PLAYERS</div></div>
-<div class="board-tools"><input class="name-input" id="playerName" maxlength="16" autocomplete="nickname" placeholder="Enter your player name"><button class="board-btn primary-board" id="submitScore">Submit score</button><button class="board-btn" id="refreshBoard">↻ Refresh</button></div>
-<div class="payout-notice">🎁 <strong>Payout eligibility:</strong> Players must hold at least <strong>$15 USD worth of the Santa’s Sleigh Run coin</strong> in their wallet to qualify for payouts. Wallet verification may be required.</div>
+<div class="board-tools"><input class="name-input" id="playerName" maxlength="16" autocomplete="nickname" placeholder="Enter your player name"><input class="name-input wallet-input" id="walletAddress" maxlength="44" autocomplete="off" spellcheck="false" placeholder="Solana payout wallet address"><button class="board-btn primary-board" id="submitScore">Submit score</button><button class="board-btn" id="saveWallet">Save wallet</button><button class="board-btn" id="refreshBoard">↻ Refresh</button></div>
+<div class="payout-notice">🎁 <strong>Payout eligibility:</strong> Players must hold at least <strong>$15 USD worth of the Santa’s Sleigh Run coin</strong> in their wallet to qualify for payouts. Wallet verification may be required. The current #1 player’s submitted Solana payout address is shown on the leaderboard.</div>
 <button class="coin-link" id="coinLink" type="button" disabled title="This button will be activated when the coin contract address is available">🪙 View / Buy SANTS SLEIGHT RUN coin — coming soon</button>
 <div class="board-status" id="boardStatus" aria-live="polite">Loading leaderboard…</div>
 <ol class="board-list" id="leaderboardList"><li class="empty-board">Loading scores…</li></ol>
@@ -67,7 +67,7 @@ let selectedCharacter=localStorage.getItem('sleighCharacter')||'santa';
 if(!characters[selectedCharacter])selectedCharacter='santa';
 function setCharacter(id){if(!characters[id])return;selectedCharacter=id;localStorage.setItem('sleighCharacter',id);characterOptions.querySelectorAll('.character-option').forEach(btn=>btn.classList.toggle('active',btn.dataset.character===id));if(overlayCharacter)overlayCharacter.textContent=characters[id].emoji+'🛷';if(headline&&state!=='playing')headline.textContent=characters[id].name+' needs a hand!';}
 characterOptions.addEventListener('click',e=>{const btn=e.target.closest('[data-character]');if(btn)setCharacter(btn.dataset.character)});
-const playerNameInput=document.getElementById('playerName'),submitScoreBtn=document.getElementById('submitScore'),refreshBoardBtn=document.getElementById('refreshBoard'),boardStatus=document.getElementById('boardStatus'),leaderboardList=document.getElementById('leaderboardList');
+const playerNameInput=document.getElementById('playerName'),walletAddressInput=document.getElementById('walletAddress'),submitScoreBtn=document.getElementById('submitScore'),saveWalletBtn=document.getElementById('saveWallet'),refreshBoardBtn=document.getElementById('refreshBoard'),boardStatus=document.getElementById('boardStatus'),leaderboardList=document.getElementById('leaderboardList');
 const SUPABASE_URL='https://csttvlqjwbsvscpaljjv.supabase.co',SUPABASE_KEY='sb_publishable_PknqTpGmphUyR6cj4ux2_Q_mGoN-Td2';
 const supabaseClient=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let pendingScore=null,scoreSubmitted=false;
@@ -83,11 +83,11 @@ function setBoardStatus(text){boardStatus.textContent=text}
 async function loadLeaderboard(){
  if(!supabaseClient){setBoardStatus('Leaderboard connection unavailable. Check your connection and refresh.');return}
  setBoardStatus('Loading leaderboard…');
- const {data,error}=await supabaseClient.from('leaderboard').select('player_name,score').order('score',{ascending:false}).order('created_at',{ascending:true}).limit(10);
+ const {data,error}=await supabaseClient.from('leaderboard').select('player_name,score,wallet_address').order('score',{ascending:false}).order('created_at',{ascending:true}).limit(10);
  if(error){setBoardStatus('Could not load scores: '+error.message);return}
  leaderboardList.replaceChildren();
  if(!data||!data.length){const li=document.createElement('li');li.className='empty-board';li.textContent='No scores yet — be the first to fly!';leaderboardList.appendChild(li);setBoardStatus('Leaderboard is ready.');return}
- data.forEach((entry,index)=>{const li=document.createElement('li'),rank=document.createElement('span'),name=document.createElement('span'),points=document.createElement('span');rank.className='rank';rank.textContent=index===0?'👑':String(index+1);name.className='board-name';name.textContent=entry.player_name;points.className='board-score';points.textContent=Number(entry.score).toLocaleString();li.append(rank,name,points);leaderboardList.appendChild(li)});
+ data.forEach((entry,index)=>{const li=document.createElement('li'),rank=document.createElement('span'),name=document.createElement('span'),points=document.createElement('span');rank.className='rank';rank.textContent=index===0?'👑':String(index+1);name.className='board-name';name.textContent=entry.player_name;points.className='board-score';points.textContent=Number(entry.score).toLocaleString();li.append(rank,name,points);if(index===0){const wallet=document.createElement('div');wallet.className='payout-wallet';const strong=document.createElement('strong');strong.textContent='Solana payout wallet: ';wallet.append(strong,document.createTextNode(entry.wallet_address||'Not added yet'));li.appendChild(wallet)}leaderboardList.appendChild(li)});
  setBoardStatus('Showing the top '+data.length+' scores.');
 }
 async function submitScore(){
@@ -107,10 +107,10 @@ async function submitScore(){
  let saveError=null;
  if(matching.length){
   const existing=matching[0],bestScore=Math.max(Number(existing.score)||0,pendingScore);
-  const result=await supabaseClient.from('leaderboard').update({player_name:playerName,score:bestScore}).eq('id',existing.id);
+  const update={player_name:playerName,score:bestScore};const wallet=walletAddressInput.value.trim();if(wallet)update.wallet_address=wallet;const result=await supabaseClient.from('leaderboard').update(update).eq('id',existing.id);
   saveError=result.error;
  }else{
-  const result=await supabaseClient.from('leaderboard').insert({player_name:playerName,score:pendingScore});
+  const wallet=walletAddressInput.value.trim();const result=await supabaseClient.from('leaderboard').insert({player_name:playerName,score:pendingScore,wallet_address:wallet||null});
   saveError=result.error;
  }
  submitScoreBtn.disabled=false;submitScoreBtn.textContent='Submit score';
@@ -121,7 +121,11 @@ async function submitScore(){
  localStorage.setItem('sleighPlayerName',playerName);scoreSubmitted=true;pendingScore=null;setBoardStatus('Leaderboard updated! Your best score is saved, '+playerName+'.');await loadLeaderboard();
 }
 playerNameInput.value=localStorage.getItem('sleighPlayerName')||'';
+walletAddressInput.value=localStorage.getItem('sleighWalletAddress')||'';
 playerNameInput.addEventListener('change',()=>localStorage.setItem('sleighPlayerName',playerNameInput.value.trim().slice(0,16)));
+walletAddressInput.addEventListener('change',()=>localStorage.setItem('sleighWalletAddress',walletAddressInput.value.trim()));
+async function saveWalletAddress(){const playerName=playerNameInput.value.trim().slice(0,16),wallet=walletAddressInput.value.trim();if(!playerName){setBoardStatus('Enter your leaderboard name first.');playerNameInput.focus();return}if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet)){setBoardStatus('Enter a valid Solana wallet address (32–44 base58 characters).');walletAddressInput.focus();return}if(!supabaseClient){setBoardStatus('Leaderboard connection unavailable.');return}saveWalletBtn.disabled=true;saveWalletBtn.textContent='Saving…';const {data:rows,error}=await supabaseClient.from('leaderboard').select('id,player_name').ilike('player_name',playerName);if(error){setBoardStatus('Could not find your leaderboard entry: '+error.message)}else if(!rows||!rows.length){setBoardStatus('Submit a score with this name first, then save your wallet.')}else{const result=await supabaseClient.from('leaderboard').update({wallet_address:wallet}).eq('id',rows[0].id);if(result.error)setBoardStatus('Wallet not saved: '+result.error.message);else{localStorage.setItem('sleighWalletAddress',wallet);setBoardStatus('Solana payout wallet saved for '+playerName+'.');await loadLeaderboard()}}saveWalletBtn.disabled=false;saveWalletBtn.textContent='Save wallet'}
+saveWalletBtn.addEventListener('click',saveWalletAddress);
 submitScoreBtn.addEventListener('click',submitScore);
 refreshBoardBtn.addEventListener('click',loadLeaderboard);
 loadLeaderboard();
