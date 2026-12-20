@@ -92,8 +92,9 @@ async function loadLeaderboard(){
 }
 async function submitScore(){
  if(scoreSubmitted||pendingScore===null)return;
- const playerName=playerNameInput.value.trim().slice(0,16);
+ const playerName=playerNameInput.value.trim().slice(0,16),walletAddress=walletAddressInput.value.trim();
  if(!playerName){setBoardStatus('Enter your name, then press Submit score.');playerNameInput.focus();return}
+ if(walletAddress&&!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(walletAddress)){setBoardStatus('Enter a valid Solana wallet address (32–44 base58 characters).');walletAddressInput.focus();return}
  if(!supabaseClient){setBoardStatus('Leaderboard connection unavailable.');return}
  submitScoreBtn.disabled=true;submitScoreBtn.textContent='Saving…';
  // A name saved on this device reuses its existing leaderboard row.
@@ -118,7 +119,7 @@ async function submitScore(){
   if(saveError.code==='23505'){setBoardStatus('That player name is already on the leaderboard.');playerNameInput.focus();return}
   setBoardStatus('Score not saved: '+saveError.message);return
  }
- localStorage.setItem('sleighPlayerName',playerName);scoreSubmitted=true;pendingScore=null;setBoardStatus('Leaderboard updated! Your best score is saved, '+playerName+'.');await loadLeaderboard();
+ localStorage.setItem('sleighPlayerName',playerName);if(walletAddress)localStorage.setItem('sleighWalletAddress',walletAddress);scoreSubmitted=true;pendingScore=null;setBoardStatus('Leaderboard updated! Your best score is saved, '+playerName+'.');await loadLeaderboard();
 }
 playerNameInput.value=localStorage.getItem('sleighPlayerName')||'';
 walletAddressInput.value=localStorage.getItem('sleighWalletAddress')||'';
