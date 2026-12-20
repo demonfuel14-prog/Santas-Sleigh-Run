@@ -205,7 +205,16 @@ function drawGift(g){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(Math.sin(frame
 function draw(){background();for(const o of obstacles)drawChimney(o);for(const g of gifts)drawGift(g);if(player)drawSanta();for(const s of snow){ctx.globalAlpha=s.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
 function tick(t){requestAnimationFrame(tick);if(!last)last=t;const dt=Math.min((t-last)/16.67,2);last=t;if(state==='playing')update(dt);draw()}
 function update(dt){frame+=dt;speed=Math.min(speed+.001*dt,5.0);player.vy+=.42*dt;player.y+=player.vy*dt;spawn-=dt;
-if(spawn<=0){const w=Math.max(54,Math.min(76,W*.085)),usable=H-gap-100,topY=50+Math.random()*Math.max(35,usable-65);obstacles.push({x:W+20,w,topY,gap,passed:false});if(Math.random()<.92)gifts.push({x:W+w*.5,y:topY+gap*.5+(Math.random()-.5)*gap*.28,phase:Math.random()*8,color:['#e74b5c','#36a9a0','#e7ad42','#8e75d6'][Math.floor(Math.random()*4)],taken:false});spawn=Math.max(88,Math.min(124,W/speed*.48))}
+if(spawn<=0){
+ const w=Math.max(54,Math.min(76,W*.085));
+ // Give every chimney pair its own fair, randomized opening size and height.
+ const minGap=Math.max(112,H*.29),maxGap=Math.min(194,H*.43);
+ const obstacleGap=minGap+Math.random()*Math.max(0,maxGap-minGap);
+ const topY=42+Math.random()*Math.max(25,H-obstacleGap-112);
+ obstacles.push({x:W+20,w,topY,gap:obstacleGap,passed:false});
+ if(Math.random()<.92)gifts.push({x:W+w*.5,y:topY+obstacleGap*.5+(Math.random()-.5)*obstacleGap*.22,phase:Math.random()*8,color:['#e74b5c','#36a9a0','#e7ad42','#8e75d6'][Math.floor(Math.random()*4)],taken:false});
+ spawn=Math.max(88,Math.min(124,W/speed*.48))
+}
 for(const o of obstacles){o.x-=speed*dt;if(!o.passed&&o.x+o.w<player.x){o.passed=true;score++;scoreEl.textContent=score;if(score%5===0)beep(760,.08)}const hitX=player.x+13>o.x&&player.x-13<o.x+o.w;if(hitX&&(player.y-13<o.topY+5||player.y+13>o.topY+o.gap-5)){end();return}}
 obstacles=obstacles.filter(o=>o.x+o.w>-30);
 for(const g of gifts){g.x-=speed*dt;if(!g.taken&&Math.hypot(g.x-player.x,g.y-player.y)<27){g.taken=true;score+=3;scoreEl.textContent=score;beep(880,.1)}}gifts=gifts.filter(g=>g.x>-30&&!g.taken);
