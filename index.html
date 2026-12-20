@@ -123,7 +123,7 @@ async function submitScore(){
  submitScoreBtn.disabled=true;submitScoreBtn.textContent='Saving…';
  // A name saved on this device reuses its existing leaderboard row.
  // If old duplicate rows exist, update the highest-scoring matching row.
- const {data:rows,error:lookupError}=await supabaseClient.from('leaderboard').select('id,player_name,score').gte('created_at',new Date(getRoundStart()).toISOString());
+ const {data:rows,error:lookupError}=await supabaseClient.from('leaderboard').select('id,player_name,score,created_at');
  if(lookupError){
   submitScoreBtn.disabled=false;submitScoreBtn.textContent='Submit score';
   setBoardStatus('Could not check your leaderboard entry: '+lookupError.message);return
@@ -131,7 +131,7 @@ async function submitScore(){
  const matching=(rows||[]).filter(row=>String(row.player_name||'').trim().toLowerCase()===playerName.toLowerCase()).sort((a,b)=>Number(b.score)-Number(a.score));
  let saveError=null;
  if(matching.length){
-  const existing=matching[0],bestScore=Math.max(Number(existing.score)||0,pendingScore);
+  const existing=matching[0],isCurrentRound=Date.parse(existing.created_at||'')>=getRoundStart(),bestScore=isCurrentRound?Math.max(Number(existing.score)||0,pendingScore):pendingScore;
   const update={player_name:playerName,score:bestScore,created_at:new Date().toISOString()};const wallet=walletAddressInput.value.trim();if(wallet)update.wallet_address=wallet;const result=await supabaseClient.from('leaderboard').update(update).eq('id',existing.id);
   saveError=result.error;
  }else{
