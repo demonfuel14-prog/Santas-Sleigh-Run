@@ -21,6 +21,7 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .character-option{flex:1;min-width:calc(50% - 5px);display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 9px;border-radius:11px;border:1px solid #ffffff22;background:#ffffff08;color:#d7eafa;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .character-option .avatar{font-size:20px}.character-option.active{border-color:#ffd778;background:#ffd77818;color:#ffe5a3;box-shadow:inset 0 0 0 1px #ffd77835}
 @media(max-width:560px){.character-picker{width:100%;margin-top:4px}.character-option{min-width:calc(50% - 5px)}}
+.round-timer{margin:0 0 16px;padding:16px 18px;border:1px solid #ffd77866;border-radius:16px;background:linear-gradient(120deg,#182f48,#0b2035);display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 10px 28px #0003}.round-timer-copy{min-width:0}.round-timer-label{font-size:10px;letter-spacing:.16em;font-weight:900;color:#ffd778;text-transform:uppercase}.round-timer-title{font-size:16px;font-weight:900;margin-top:5px}.round-timer-note{font-size:11px;color:#a9c6dc;margin-top:4px;line-height:1.45}.round-clock{font-size:clamp(25px,5vw,36px);font-weight:1000;letter-spacing:.04em;color:#ffe39a;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 2px 16px #ffd77830}@media(max-width:560px){.round-timer{padding:13px;align-items:flex-start;flex-direction:column;gap:7px}.round-clock{font-size:32px}}
 .leaderboard{margin-top:18px;padding:18px;border:1px solid #b8e4ff30;border-radius:18px;background:linear-gradient(145deg,#12314d99,#081a2dcc);box-shadow:0 12px 35px #0003}
 .board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.board-head h2{font-size:19px;margin:0;letter-spacing:-.03em}.board-sub{font-size:11px;color:#9bb9d0;margin-top:4px}
 .board-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.name-input{min-width:0;flex:1 1 190px;border:1px solid #ffffff2b;background:#06182a;color:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;outline:none}.name-input:focus{border-color:#9bdcff}.wallet-input{flex-basis:100%;width:100%}.board-list li:first-child{flex-wrap:wrap}.payout-wallet{flex:1 0 100%;min-width:0;color:#f5dfae;font-size:10px;line-height:1.5;overflow-wrap:anywhere}.payout-wallet strong{color:#ffe4a0}.board-btn{border:1px solid #ffffff25;background:#ffffff12;color:#e8f6ff;border-radius:10px;padding:9px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.board-btn.primary-board{background:#ffd778;color:#432b0e;border-color:#ffd778}
@@ -56,6 +57,7 @@ body.eligibility-open{overflow:hidden}
 <button class="character-option" data-character="mrs-santa" type="button"><span class="avatar">🤶</span> Mrs. Santa</button>
 <button class="character-option" data-character="santa" type="button"><span class="avatar">🎅</span> Santa</button>
 </div></section>
+<section class="round-timer" aria-label="Hourly leaderboard countdown"><div class="round-timer-copy"><div class="round-timer-label" id="roundTimerLabel">LAUNCH COUNTDOWN</div><div class="round-timer-title" id="roundTimerTitle">First hourly competition starts at 6:00 PM</div><div class="round-timer-note" id="roundTimerNote">The first leaderboard closes at 7:00 PM. A new hourly leaderboard starts after each reset.</div></div><div class="round-clock" id="roundClock" aria-live="off">00:00:00</div></section>
 <section class="leaderboard" aria-label="Global leaderboard">
 <div class="board-head"><div><h2>🏆 Global leaderboard</h2><div class="board-sub">Top 10 sleigh pilots worldwide</div></div><div class="eyebrow">ALL PLAYERS</div></div>
 <div class="board-tools"><input class="name-input" id="playerName" maxlength="16" autocomplete="nickname" placeholder="Enter your player name"><input class="name-input wallet-input" id="walletAddress" maxlength="44" autocomplete="off" spellcheck="false" placeholder="Solana payout wallet address"><button class="board-btn primary-board" id="submitScore">Submit score</button><button class="board-btn" id="saveWallet">Save wallet</button><button class="board-btn" id="refreshBoard">↻ Refresh</button></div>
@@ -81,6 +83,14 @@ if(!characters[selectedCharacter])selectedCharacter='santa';
 function setCharacter(id){if(!characters[id])return;selectedCharacter=id;localStorage.setItem('sleighCharacter',id);characterOptions.querySelectorAll('.character-option').forEach(btn=>btn.classList.toggle('active',btn.dataset.character===id));if(overlayCharacter)overlayCharacter.textContent=characters[id].emoji+'🛷';if(headline&&state!=='playing')headline.textContent=characters[id].name+' needs a hand!';}
 characterOptions.addEventListener('click',e=>{const btn=e.target.closest('[data-character]');if(btn)setCharacter(btn.dataset.character)});
 const playerNameInput=document.getElementById('playerName'),walletAddressInput=document.getElementById('walletAddress'),submitScoreBtn=document.getElementById('submitScore'),saveWalletBtn=document.getElementById('saveWallet'),refreshBoardBtn=document.getElementById('refreshBoard'),boardStatus=document.getElementById('boardStatus'),leaderboardList=document.getElementById('leaderboardList');
+// Hourly competition schedule: launch at 6:00 PM Central on Dec 20, 2026.
+const competitionLaunch=Date.parse('2026-12-21T00:00:00Z'),hourMs=60*60*1000;
+const roundTimerLabel=document.getElementById('roundTimerLabel'),roundTimerTitle=document.getElementById('roundTimerTitle'),roundTimerNote=document.getElementById('roundTimerNote'),roundClock=document.getElementById('roundClock');
+let activeRoundStart=0;
+function getRoundStart(now=Date.now()){return now<competitionLaunch?competitionLaunch:competitionLaunch+Math.floor((now-competitionLaunch)/hourMs)*hourMs}
+function formatCountdown(ms){const total=Math.max(0,Math.ceil(ms/1000)),hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),seconds=total%60;return [hours,minutes,seconds].map(v=>String(v).padStart(2,'0')).join(':')}
+function updateRoundTimer(){const now=Date.now(),beforeLaunch=now<competitionLaunch,roundStart=getRoundStart(now),roundEnd=roundStart+hourMs;roundTimerLabel.textContent=beforeLaunch?'LAUNCH COUNTDOWN':'NEXT PAYOUT & LEADERBOARD RESET';roundTimerTitle.textContent=beforeLaunch?'First hourly competition starts at 6:00 PM':'Hourly round ends at '+new Date(roundEnd).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});roundTimerNote.textContent=beforeLaunch?'The first leaderboard opens at 6:00 PM. The first hourly round closes at 7:00 PM.':'The leading score at the hourly close is the round winner. A fresh leaderboard starts automatically.';roundClock.textContent=formatCountdown((beforeLaunch?competitionLaunch:roundEnd)-now);if(roundStart!==activeRoundStart){activeRoundStart=roundStart;if(!beforeLaunch&&supabaseClient)loadLeaderboard()}}
+updateRoundTimer();setInterval(updateRoundTimer,250);
 const SUPABASE_URL='https://csttvlqjwbsvscpaljjv.supabase.co',SUPABASE_KEY='sb_publishable_PknqTpGmphUyR6cj4ux2_Q_mGoN-Td2';
 const supabaseClient=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let pendingScore=null,scoreSubmitted=false;
@@ -96,7 +106,7 @@ function setBoardStatus(text){boardStatus.textContent=text}
 async function loadLeaderboard(){
  if(!supabaseClient){setBoardStatus('Leaderboard connection unavailable. Check your connection and refresh.');return}
  setBoardStatus('Loading leaderboard…');
- const {data,error}=await supabaseClient.from('leaderboard').select('player_name,score,wallet_address').order('score',{ascending:false}).order('created_at',{ascending:true}).limit(10);
+ const {data,error}=await supabaseClient.from('leaderboard').select('player_name,score,wallet_address').gte('created_at',new Date(getRoundStart()).toISOString()).order('score',{ascending:false}).order('created_at',{ascending:true}).limit(10);
  if(error){setBoardStatus('Could not load scores: '+error.message);return}
  leaderboardList.replaceChildren();
  if(!data||!data.length){const li=document.createElement('li');li.className='empty-board';li.textContent='No scores yet — be the first to fly!';leaderboardList.appendChild(li);setBoardStatus('Leaderboard is ready.');return}
@@ -105,6 +115,7 @@ async function loadLeaderboard(){
 }
 async function submitScore(){
  if(scoreSubmitted||pendingScore===null)return;
+ if(Date.now()<competitionLaunch){setBoardStatus('The hourly prize leaderboard opens at 6:00 PM. Your score can be submitted after launch.');return}
  const playerName=playerNameInput.value.trim().slice(0,16),walletAddress=walletAddressInput.value.trim();
  if(!playerName){setBoardStatus('Enter your name, then press Submit score.');playerNameInput.focus();return}
  if(walletAddress&&!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(walletAddress)){setBoardStatus('Enter a valid Solana wallet address (32–44 base58 characters).');walletAddressInput.focus();return}
@@ -112,7 +123,7 @@ async function submitScore(){
  submitScoreBtn.disabled=true;submitScoreBtn.textContent='Saving…';
  // A name saved on this device reuses its existing leaderboard row.
  // If old duplicate rows exist, update the highest-scoring matching row.
- const {data:rows,error:lookupError}=await supabaseClient.from('leaderboard').select('id,player_name,score');
+ const {data:rows,error:lookupError}=await supabaseClient.from('leaderboard').select('id,player_name,score').gte('created_at',new Date(getRoundStart()).toISOString());
  if(lookupError){
   submitScoreBtn.disabled=false;submitScoreBtn.textContent='Submit score';
   setBoardStatus('Could not check your leaderboard entry: '+lookupError.message);return
@@ -121,7 +132,7 @@ async function submitScore(){
  let saveError=null;
  if(matching.length){
   const existing=matching[0],bestScore=Math.max(Number(existing.score)||0,pendingScore);
-  const update={player_name:playerName,score:bestScore};const wallet=walletAddressInput.value.trim();if(wallet)update.wallet_address=wallet;const result=await supabaseClient.from('leaderboard').update(update).eq('id',existing.id);
+  const update={player_name:playerName,score:bestScore,created_at:new Date().toISOString()};const wallet=walletAddressInput.value.trim();if(wallet)update.wallet_address=wallet;const result=await supabaseClient.from('leaderboard').update(update).eq('id',existing.id);
   saveError=result.error;
  }else{
   const wallet=walletAddressInput.value.trim();const result=await supabaseClient.from('leaderboard').insert({player_name:playerName,score:pendingScore,wallet_address:wallet||null});
