@@ -117,25 +117,47 @@ function drawTownscape(){
  const base=H*.78,spacing=Math.max(145,W*.205),travel=frame*.48,offset=travel%spacing,first=Math.floor(travel/spacing);
  for(let i=-1;i<Math.ceil(W/spacing)+2;i++){
   const idx=first+i,x=i*spacing-offset+spacing*.12,seed=(idx*9301+49297)%233280,r=seed/233280;
-  const bw=spacing*(.48+r*.22),bh=H*(.13+r*.11),left=x,top=base-bh;
+  const bw=spacing*(.46+r*.28),stories=[.135,.17,.205,.235][Math.floor(r*4)],bh=H*stories,left=x,top=base-bh;
+  const roofStyle=Math.abs(idx*7+3)%4,facade=['#263d54','#30465b','#24384e','#3a4658','#344a55'][Math.abs(idx*11+1)%5];
   ctx.save();
-  ctx.fillStyle=['#263d54','#30465b','#24384e','#3a4658'][Math.floor(r*4)];ctx.fillRect(left,top,bw,bh);
-  ctx.fillStyle='#182d42';ctx.beginPath();ctx.moveTo(left-8,top+8);ctx.lineTo(left+bw*.5,top-bh*.24);ctx.lineTo(left+bw+8,top+8);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#e9f7fb';ctx.beginPath();ctx.moveTo(left-10,top+7);ctx.lineTo(left+bw*.5,top-bh*.24+5);ctx.lineTo(left+bw+10,top+7);ctx.lineTo(left+bw+4,top+4);ctx.lineTo(left+bw*.5,top-bh*.24-2);ctx.lineTo(left-4,top+4);ctx.closePath();ctx.fill();
-  const cols=2,rows=bh>H*.19?2:1,ww=Math.max(8,bw*.14),wh=Math.max(10,bh*.22);
+  // Mix compact cottages, taller two-storey homes and wider family houses.
+  ctx.fillStyle=facade;ctx.fillRect(left,top,bw,bh);
+  if(idx%5===2){ctx.fillStyle=facade;ctx.fillRect(left+bw*.66,top+bh*.28,bw*.28,bh*.72)}
+  if(roofStyle===0){
+   ctx.fillStyle='#182d42';ctx.beginPath();ctx.moveTo(left-9,top+7);ctx.lineTo(left+bw*.5,top-bh*.25);ctx.lineTo(left+bw+9,top+7);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#e9f7fb';ctx.beginPath();ctx.moveTo(left-10,top+7);ctx.lineTo(left+bw*.5,top-bh*.25+5);ctx.lineTo(left+bw+10,top+7);ctx.lineTo(left+bw+4,top+4);ctx.lineTo(left+bw*.5,top-bh*.25-2);ctx.lineTo(left-4,top+4);ctx.closePath();ctx.fill();
+  }else if(roofStyle===1){
+   ctx.fillStyle='#182d42';ctx.fillRect(left-7,top-8,bw+14,12);ctx.fillStyle='#e9f7fb';ctx.fillRect(left-9,top-10,bw+18,5);
+  }else if(roofStyle===2){
+   ctx.fillStyle='#182d42';ctx.beginPath();ctx.moveTo(left-8,top+5);ctx.lineTo(left+bw*.22,top-bh*.13);ctx.lineTo(left+bw*.78,top-bh*.13);ctx.lineTo(left+bw+8,top+5);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#e9f7fb';ctx.beginPath();ctx.moveTo(left-9,top+5);ctx.lineTo(left+bw*.22,top-bh*.13-4);ctx.lineTo(left+bw*.78,top-bh*.13-4);ctx.lineTo(left+bw+9,top+5);ctx.lineTo(left+bw+3,top+2);ctx.lineTo(left+bw*.78,top-bh*.13+2);ctx.lineTo(left+bw*.22,top-bh*.13+2);ctx.lineTo(left-3,top+2);ctx.closePath();ctx.fill();
+  }else{
+   ctx.fillStyle='#182d42';ctx.fillRect(left-8,top-7,bw+16,10);ctx.fillStyle='#e9f7fb';ctx.fillRect(left-9,top-9,bw+18,4);
+   ctx.fillStyle='#263d54';ctx.fillRect(left+bw*.38,top-bh*.17,bw*.24,bh*.17);
+   ctx.fillStyle='#e9f7fb';ctx.fillRect(left+bw*.36,top-bh*.17-3,bw*.28,4);
+  }
+  const rows=bh>H*.185?2:1,cols=bw>spacing*.62?3:2,ww=Math.max(8,bw*(cols===3?.115:.14)),wh=Math.max(9,bh*(rows===2?.17:.23));
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-   const wx=left+bw*(.2+col*.43),wy=top+bh*(.27+row*.36);
-   const alwaysOn=((idx+col*3+row*5)%4===0),switchesOff=((idx+col+row)%3===0);
-   const passed=travel>spacing*.55;
-   const lit=alwaysOn||(!switchesOff||!passed);
+   const wx=left+bw*(cols===3?.14+col*.34:.2+col*.43),wy=top+bh*(rows===2?.19+row*.39:.31);
+   const alwaysOn=((idx+col*3+row*5)%4===0),switchesOff=((idx+col+row)%3===0),passed=travel>spacing*.55,lit=alwaysOn||(!switchesOff||!passed);
    ctx.fillStyle=lit?'#ffd778':'#13283a';ctx.fillRect(wx,wy,ww,wh);
-   if(lit){ctx.fillStyle='#fff0b2';ctx.fillRect(wx+2,wy+2,2,wh-4);ctx.fillRect(wx+ww*.5,wy,1,wh)}
+   if(lit){ctx.fillStyle='#fff0b2';ctx.fillRect(wx+2,wy+2,2,wh-4)}
    ctx.fillStyle='#1b3045';ctx.fillRect(wx+ww*.48,wy,2,wh);ctx.fillRect(wx,wy+wh*.48,ww,2);
   }
+  // Front doors, porches and occasional dormers make the silhouettes feel lived-in.
+  if(idx%3!==0){
+   const dw=Math.max(10,bw*.17),dh=bh*.37,dx=left+bw*(idx%2?.68:.15);
+   ctx.fillStyle='#172b40';ctx.fillRect(dx,base-dh,dw,dh);
+   ctx.fillStyle='#d8e9ed';ctx.fillRect(dx-2,base-dh-3,dw+4,4);
+   ctx.fillStyle='#f6c66c';ctx.beginPath();ctx.arc(dx+dw*.78,base-dh*.48,1.5,0,Math.PI*2);ctx.fill();
+  }
+  if(rows===2&&idx%3===1){
+   const dx=left+bw*.42,dy=top-bh*.12;ctx.fillStyle='#253c53';ctx.beginPath();ctx.moveTo(dx-9,dy+9);ctx.lineTo(dx+9,dy-5);ctx.lineTo(dx+27,dy+9);ctx.fill();ctx.fillStyle='#ffd778';ctx.fillRect(dx,dy+7,18,wh*.75);
+  }
   // A few rooftops have a sleepy chimney with gently curling smoke.
-  if(idx%4===1){
-   const cx=left+bw*.72,cy=top-bh*.19;
-   ctx.fillStyle='#8b5550';ctx.fillRect(cx,cy,Math.max(7,bw*.09),bh*.2);ctx.fillStyle='#d8e9ed';ctx.fillRect(cx-2,cy,Math.max(11,bw*.12),3);
+  if(idx%4===1||idx%7===0){
+   const cx=left+bw*(idx%2?.72:.24),cy=top-(roofStyle===0?bh*.19:8),chimW=Math.max(7,bw*.075);
+   ctx.fillStyle='#8b5550';ctx.fillRect(cx,cy,chimW,bh*.2);ctx.fillStyle='#d8e9ed';ctx.fillRect(cx-2,cy,chimW+4,3);
    for(let p=0;p<4;p++){
     const phase=(frame*.035+p*.24+idx*.7)%1,smokeY=cy-phase*H*.11,smokeX=cx+Math.sin(phase*5+idx)*phase*10;
     ctx.globalAlpha=(1-phase)*.28;ctx.fillStyle='#d9e5e9';ctx.beginPath();ctx.arc(smokeX,smokeY,2+phase*5,0,Math.PI*2);ctx.fill();
