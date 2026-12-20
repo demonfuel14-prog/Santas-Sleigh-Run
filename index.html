@@ -15,6 +15,11 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .hud{position:absolute;z-index:2;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none}.scorebox{background:#061a2dcc;border:1px solid #ffffff25;border-radius:12px;padding:8px 13px;min-width:82px;backdrop-filter:blur(8px);box-shadow:0 5px 18px #0002}.scorebox small{display:block;color:#a9cce4;font-size:9px;letter-spacing:.17em;font-weight:900}.scorebox strong{font-size:22px;line-height:1.2;color:#fff}.scorebox.right{text-align:right}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(#07182b22,#07182b66);z-index:3}.panel{width:min(90%,390px);text-align:center;padding:24px 22px 21px;border:1px solid #d7f1ff45;border-radius:20px;background:linear-gradient(145deg,#123858ee,#081c32f2);box-shadow:0 18px 50px #0008;backdrop-filter:blur(10px)}.panel .santa{font-size:54px;line-height:1.2;filter:drop-shadow(0 5px 8px #0005)}.panel h2{font-size:clamp(25px,5vw,34px);margin:7px 0 8px;letter-spacing:-.04em}.panel p{font-size:13px;line-height:1.6;color:#c4d9e9;margin:0 auto 17px;max-width:300px}.primary{border:0;border-radius:12px;padding:13px 24px;background:linear-gradient(180deg,#ffe39b,#ffbf55);color:#452b0c;font-weight:1000;font-size:15px;letter-spacing:.02em;cursor:pointer;box-shadow:0 5px 0 #b9782e,0 8px 20px #0004;transition:transform .12s}.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #b9782e}.hint{margin-top:14px!important;margin-bottom:0!important;font-size:11px!important;color:#8fb4d0!important}.hidden{display:none!important}
 .below{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 5px 0;color:#9bb9d0;font-size:12px}.controls{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #ffffff20;background:#ffffff0b;border-radius:9px;padding:8px 11px;color:#c7dced}.chip b{color:#fff}.sound{cursor:pointer;font:inherit}.foot{text-align:center;color:#6889a5;font-size:10px;margin-top:16px;letter-spacing:.04em}
+.leaderboard{margin-top:18px;padding:18px;border:1px solid #b8e4ff30;border-radius:18px;background:linear-gradient(145deg,#12314d99,#081a2dcc);box-shadow:0 12px 35px #0003}
+.board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.board-head h2{font-size:19px;margin:0;letter-spacing:-.03em}.board-sub{font-size:11px;color:#9bb9d0;margin-top:4px}
+.board-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.name-input{min-width:0;flex:1;border:1px solid #ffffff2b;background:#06182a;color:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;outline:none}.name-input:focus{border-color:#9bdcff}.board-btn{border:1px solid #ffffff25;background:#ffffff12;color:#e8f6ff;border-radius:10px;padding:9px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.board-btn.primary-board{background:#ffd778;color:#432b0e;border-color:#ffd778}
+.board-status{min-height:17px;color:#9fc7e0;font-size:11px;margin:8px 0}.board-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}.board-list li{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid #ffffff12;background:#ffffff08;border-radius:10px;font-size:13px}.board-list li:first-child{border-color:#ffd77866;background:#ffd77812}.rank{width:24px;color:#9dbbd0;font-weight:900}.board-list li:first-child .rank{color:#ffd778}.board-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}.board-score{font-weight:1000;color:#fff;font-variant-numeric:tabular-nums}.empty-board{color:#8eabc2!important;justify-content:center!important;font-size:12px!important}
+@media(max-width:560px){.leaderboard{padding:14px}.board-head h2{font-size:17px}.board-tools{gap:6px}.board-btn{padding:9px 10px}}
 @media(max-width:560px){body{padding:12px 8px}.top{margin-bottom:10px}.top-tag{display:none}.game-frame{padding:5px;border-radius:16px}.stage{aspect-ratio:4/5;min-height:440px;max-height:70svh}.hud{top:10px;left:10px;right:10px}.scorebox{padding:6px 10px;min-width:70px}.scorebox strong{font-size:19px}.below{align-items:flex-start;flex-direction:column;padding:10px 3px 0}.panel{padding:20px 16px}.panel .santa{font-size:45px}}
 </style>
 </head>
@@ -26,12 +31,23 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 <div class="overlay" id="overlay"><div class="panel"><div class="santa">🎅🏻🛷</div><h2 id="headline">Santa needs a hand!</h2><p id="message">Guide Santa through the snowy rooftops, dodge the chimneys and grab as many presents as you can.</p><button class="primary" id="start">LET'S FLY! 🎁</button><p class="hint">SPACE / CLICK / TAP to flap · Collect gifts for bonus points</p></div></div>
 </div></section>
 <div class="below"><div class="controls"><div class="chip">🖱️ <b>Click</b> or <b>tap</b> to fly</div><div class="chip">⌨️ <b>SPACE</b> to fly</div><div class="chip">🎁 Gifts = bonus points</div></div><button class="chip sound" id="sound" aria-label="Toggle sound">🔊 Sound on</button></div>
+<section class="leaderboard" aria-label="Global leaderboard">
+<div class="board-head"><div><h2>🏆 Global leaderboard</h2><div class="board-sub">Top 10 sleigh pilots worldwide</div></div><div class="eyebrow">ALL PLAYERS</div></div>
+<div class="board-tools"><input class="name-input" id="playerName" maxlength="16" autocomplete="nickname" placeholder="Enter your player name"><button class="board-btn primary-board" id="submitScore">Submit score</button><button class="board-btn" id="refreshBoard">↻ Refresh</button></div>
+<div class="board-status" id="boardStatus" aria-live="polite">Loading leaderboard…</div>
+<ol class="board-list" id="leaderboardList"><li class="empty-board">Loading scores…</li></ol>
+</section>
 <div class="foot">MADE FOR THE MOST WONDERFUL TIME OF THE YEAR · HAPPY HOLIDAYS</div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
 const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),overlay=document.getElementById('overlay'),startBtn=document.getElementById('start'),headline=document.getElementById('headline'),message=document.getElementById('message'),soundBtn=document.getElementById('sound');
+const playerNameInput=document.getElementById('playerName'),submitScoreBtn=document.getElementById('submitScore'),refreshBoardBtn=document.getElementById('refreshBoard'),boardStatus=document.getElementById('boardStatus'),leaderboardList=document.getElementById('leaderboardList');
+const SUPABASE_URL='https://csttvlqjwbsvscpaljjv.supabase.co',SUPABASE_KEY='sb_publishable_PknqTpGmphUyR6cj4ux2_Q_mGoN-Td2';
+const supabaseClient=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let pendingScore=null,scoreSubmitted=false;
 let W=900,H=506,dpr=1,state='ready',score=0,best=Number(localStorage.getItem('sleighBest')||0),frame=0,speed=2.7,gap=176,spawn=0,player,obstacles=[],gifts=[],snow=[],clouds=[],soundOn=true,audio=null,last=0;
 bestEl.textContent=best;
 function resize(){const r=stage.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=Math.max(300,r.width);H=Math.max(300,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(state!=='playing')draw()}
@@ -39,7 +55,34 @@ window.addEventListener('resize',resize);
 function reset(){score=0;frame=0;speed=Math.max(2.7,W*.0035);gap=Math.min(190,H*.39);spawn=0;obstacles=[];gifts=[];player={x:W*.26,y:H*.48,vy:0,rot:0};snow=Array.from({length:Math.round(W/8)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.5,v:Math.random()*1.1+.45,a:Math.random()*.65+.25}));clouds=Array.from({length:5},(_,i)=>({x:i*W/4+Math.random()*60,y:30+Math.random()*H*.35,s:.45+Math.random()*.8}));scoreEl.textContent=0}
 function flap(){if(state==='ready'||state==='over'){begin();return}if(state==='playing'){player.vy=-H*.012;beep(520,.055)}}
 function begin(){reset();state='playing';overlay.classList.add('hidden');flap()}
-function end(){state='over';if(score>best){best=score;localStorage.setItem('sleighBest',best);bestEl.textContent=best;headline.textContent='A new personal best! 🏆'}else headline.textContent='Sleigh down!';message.textContent='Santa made it through '+score+' chimney'+(score===1?'':'s')+'. Ready to give it another go?';startBtn.textContent='PLAY AGAIN 🎅';overlay.classList.remove('hidden');beep(150,.18)}
+function end(){state='over';if(score>best){best=score;localStorage.setItem('sleighBest',best);bestEl.textContent=best;headline.textContent='A new personal best! 🏆'}else headline.textContent='Sleigh down!';message.textContent='Santa made it through '+score+' chimney'+(score===1?'':'s')+'. Ready to give it another go?';startBtn.textContent='PLAY AGAIN 🎅';overlay.classList.remove('hidden');beep(150,.18);pendingScore=score;scoreSubmitted=false;submitScore()}
+function setBoardStatus(text){boardStatus.textContent=text}
+async function loadLeaderboard(){
+ if(!supabaseClient){setBoardStatus('Leaderboard connection unavailable. Check your connection and refresh.');return}
+ setBoardStatus('Loading leaderboard…');
+ const {data,error}=await supabaseClient.from('leaderboard').select('player_name,score').order('score',{ascending:false}).order('created_at',{ascending:true}).limit(10);
+ if(error){setBoardStatus('Could not load scores: '+error.message);return}
+ leaderboardList.replaceChildren();
+ if(!data||!data.length){const li=document.createElement('li');li.className='empty-board';li.textContent='No scores yet — be the first to fly!';leaderboardList.appendChild(li);setBoardStatus('Leaderboard is ready.');return}
+ data.forEach((entry,index)=>{const li=document.createElement('li'),rank=document.createElement('span'),name=document.createElement('span'),points=document.createElement('span');rank.className='rank';rank.textContent=index===0?'👑':String(index+1);name.className='board-name';name.textContent=entry.player_name;points.className='board-score';points.textContent=Number(entry.score).toLocaleString();li.append(rank,name,points);leaderboardList.appendChild(li)});
+ setBoardStatus('Showing the top '+data.length+' scores.');
+}
+async function submitScore(){
+ if(scoreSubmitted||pendingScore===null)return;
+ const playerName=playerNameInput.value.trim().slice(0,16);
+ if(!playerName){setBoardStatus('Enter your name, then press Submit score.');playerNameInput.focus();return}
+ if(!supabaseClient){setBoardStatus('Leaderboard connection unavailable.');return}
+ submitScoreBtn.disabled=true;submitScoreBtn.textContent='Submitting…';
+ const {error}=await supabaseClient.from('leaderboard').insert({player_name:playerName,score:pendingScore});
+ submitScoreBtn.disabled=false;submitScoreBtn.textContent='Submit score';
+ if(error){setBoardStatus('Score not submitted: '+error.message);return}
+ localStorage.setItem('sleighPlayerName',playerName);scoreSubmitted=true;pendingScore=null;setBoardStatus('Score submitted! Good flying, '+playerName+'!');await loadLeaderboard();
+}
+playerNameInput.value=localStorage.getItem('sleighPlayerName')||'';
+playerNameInput.addEventListener('change',()=>localStorage.setItem('sleighPlayerName',playerNameInput.value.trim().slice(0,16)));
+submitScoreBtn.addEventListener('click',submitScore);
+refreshBoardBtn.addEventListener('click',loadLeaderboard);
+loadLeaderboard();
 function beep(freq,dur){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
 function rounded(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function background(){
@@ -57,7 +100,7 @@ function drawSanta(){ctx.save();ctx.translate(player.x,player.y);ctx.rotate(Math
 function drawGift(g){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(Math.sin(frame*.08+g.phase)*.12);ctx.shadowColor='#ffdb77';ctx.shadowBlur=14;rounded(-11,-10,22,20,4,g.color);ctx.shadowBlur=0;ctx.fillStyle='#fff0b7';ctx.fillRect(-2,-10,4,20);ctx.fillRect(-11,-2,22,4);ctx.fillStyle='#ffe49a';ctx.beginPath();ctx.ellipse(-4,-12,5,3,-.4,0,Math.PI*2);ctx.ellipse(4,-12,5,3,.4,0,Math.PI*2);ctx.fill();ctx.restore()}
 function draw(){background();for(const o of obstacles)drawChimney(o);for(const g of gifts)drawGift(g);if(player)drawSanta();for(const s of snow){ctx.globalAlpha=s.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
 function tick(t){requestAnimationFrame(tick);if(!last)last=t;const dt=Math.min((t-last)/16.67,2);last=t;if(state==='playing')update(dt);draw()}
-function update(dt){frame+=dt;speed=Math.min(speed+.0007*dt,5.6);player.vy+=.42*dt;player.y+=player.vy*dt;spawn-=dt;
+function update(dt){frame+=dt;speed=Math.min(speed+.001*dt,5.0);player.vy+=.42*dt;player.y+=player.vy*dt;spawn-=dt;
 if(spawn<=0){const w=Math.max(54,Math.min(76,W*.085)),usable=H-gap-100,topY=50+Math.random()*Math.max(35,usable-65);obstacles.push({x:W+20,w,topY,gap,passed:false});if(Math.random()<.92)gifts.push({x:W+w*.5,y:topY+gap*.5+(Math.random()-.5)*gap*.28,phase:Math.random()*8,color:['#e74b5c','#36a9a0','#e7ad42','#8e75d6'][Math.floor(Math.random()*4)],taken:false});spawn=Math.max(88,Math.min(124,W/speed*.48))}
 for(const o of obstacles){o.x-=speed*dt;if(!o.passed&&o.x+o.w<player.x){o.passed=true;score++;scoreEl.textContent=score;if(score%5===0)beep(760,.08)}const hitX=player.x+13>o.x&&player.x-13<o.x+o.w;if(hitX&&(player.y-13<o.topY+5||player.y+13>o.topY+o.gap-5)){end();return}}
 obstacles=obstacles.filter(o=>o.x+o.w>-30);
