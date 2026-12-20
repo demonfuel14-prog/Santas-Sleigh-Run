@@ -94,7 +94,10 @@ async function submitScore(){
  submitScoreBtn.disabled=true;submitScoreBtn.textContent='Submitting…';
  const {error}=await supabaseClient.from('leaderboard').insert({player_name:playerName,score:pendingScore});
  submitScoreBtn.disabled=false;submitScoreBtn.textContent='Submit score';
- if(error){setBoardStatus('Score not submitted: '+error.message);return}
+ if(error){
+  if(error.code==='23505'){setBoardStatus('That player name is already taken. Please choose a different name.');playerNameInput.focus();return}
+  setBoardStatus('Score not submitted: '+error.message);return
+ }
  localStorage.setItem('sleighPlayerName',playerName);scoreSubmitted=true;pendingScore=null;setBoardStatus('Score submitted! Good flying, '+playerName+'!');await loadLeaderboard();
 }
 playerNameInput.value=localStorage.getItem('sleighPlayerName')||'';
