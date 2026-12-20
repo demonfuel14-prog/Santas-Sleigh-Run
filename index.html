@@ -29,9 +29,20 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .board-status{min-height:17px;color:#9fc7e0;font-size:11px;margin:8px 0}.board-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}.board-list li{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid #ffffff12;background:#ffffff08;border-radius:10px;font-size:13px}.board-list li:first-child{border-color:#ffd77866;background:#ffd77812}.rank{width:24px;color:#9dbbd0;font-weight:900}.board-list li:first-child .rank{color:#ffd778}.board-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}.board-score{font-weight:1000;color:#fff;font-variant-numeric:tabular-nums}.empty-board{color:#8eabc2!important;justify-content:center!important;font-size:12px!important}
 @media(max-width:560px){.leaderboard{padding:14px}.board-head h2{font-size:17px}.board-tools{gap:6px}.board-btn{padding:9px 10px}}
 @media(max-width:560px){body{padding:12px 8px}.top{margin-bottom:10px}.top-tag{display:none}.game-frame{padding:5px;border-radius:16px}.stage{aspect-ratio:4/5;min-height:440px;max-height:70svh}.hud{top:10px;left:10px;right:10px}.scorebox{padding:6px 10px;min-width:70px}.scorebox strong{font-size:19px}.below{align-items:flex-start;flex-direction:column;padding:10px 3px 0}.panel{padding:20px 16px}.panel .santa{font-size:45px}}
+
+/* Mandatory payout eligibility notice */
+.eligibility-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,12,27,.88);backdrop-filter:blur(7px)}
+.eligibility-modal{width:min(620px,100%);padding:clamp(24px,5vw,42px);border:2px solid #f5c75e;border-radius:24px;background:linear-gradient(155deg,#153653,#091a2b 72%);box-shadow:0 24px 90px #000b;text-align:center;color:#fff}
+.eligibility-modal .eligibility-icon{font-size:clamp(44px,8vw,68px);line-height:1.1;margin-bottom:12px}
+.eligibility-modal h2{margin:0 0 14px;font-size:clamp(25px,5vw,38px);line-height:1.12;color:#ffda78}
+.eligibility-modal .eligibility-amount{display:block;margin:18px 0;padding:16px 10px;border:1px solid #f5c75e;border-radius:15px;background:#f5c75e1c;color:#ffe39a;font-size:clamp(30px,7vw,48px);font-weight:900}
+.eligibility-modal p{margin:10px auto;max-width:490px;color:#e2edf7;font-size:clamp(15px,2.5vw,18px);line-height:1.55}
+.eligibility-modal .eligibility-small{font-size:13px;color:#b8cada}
+.eligibility-ack{margin-top:22px;width:100%;padding:15px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffdf83,#e9a936);color:#182638;font-size:17px;font-weight:900;cursor:pointer}
+body.eligibility-open{overflow:hidden}
 </style>
 </head>
-<body><main class="shell">
+<body class="eligibility-open"><div class="eligibility-overlay" id="eligibilityOverlay" role="dialog" aria-modal="true" aria-labelledby="eligibilityTitle"><div class="eligibility-modal"><div class="eligibility-icon">🎁💰</div><h2 id="eligibilityTitle">IMPORTANT: PAYOUT REQUIREMENT</h2><p>Want to qualify for a prize or payout? You <strong>must hold at least</strong>:</p><strong class="eligibility-amount">$15 USD</strong><p>worth of the <strong>Santa’s Sleigh Run (SANTS SLEIGHT RUN) coin</strong> in the Solana wallet you submit on the leaderboard.</p><p>Holding less than $15 worth of the coin means you are <strong>not eligible for payouts</strong>. Wallet verification may be required before any payout.</p><p class="eligibility-small">Please read this requirement before playing for leaderboard prizes.</p><button class="eligibility-ack" id="eligibilityAcknowledge" type="button">I UNDERSTAND — CONTINUE</button></div></div><main class="shell">
 <header class="top"><div class="brand"><div class="brand-icon">🎅</div><div><div class="eyebrow">A little Christmas arcade game</div><h1>SANTA'S <span>SLEIGH RUN</span></h1></div></div><div class="top-tag">❄️ NORTH POLE ARCADE · EST. 2026</div></header>
 <section class="game-frame"><div class="stage" id="stage">
 <canvas id="game" aria-label="Santa flying between snowy chimneys. Tap or press space to fly."></canvas>
@@ -58,6 +69,8 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
+const eligibilityOverlay=document.getElementById('eligibilityOverlay');
+document.getElementById('eligibilityAcknowledge').addEventListener('click',()=>{eligibilityOverlay.remove();document.body.classList.remove('eligibility-open')});
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),stage=document.getElementById('stage');
 const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),overlay=document.getElementById('overlay'),startBtn=document.getElementById('start'),headline=document.getElementById('headline'),message=document.getElementById('message'),soundBtn=document.getElementById('sound');
 const characterOptions=document.getElementById('characterOptions'),overlayCharacter=document.querySelector('.panel .santa');
